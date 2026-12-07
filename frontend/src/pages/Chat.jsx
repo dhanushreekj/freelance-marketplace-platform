@@ -3,6 +3,19 @@ import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 
+// fetches the chat contact list (outside the component so hooks don't depend on it)
+const fetchPeople = async () => {
+  try {
+    const [c, v] = await Promise.all([api.get('/messages/contacts'), api.get('/messages/conversations')]);
+    const map = new Map();
+    c.data.contacts.forEach((p) => map.set(p.id, { ...p, unread: 0, last_message: '' }));
+    v.data.conversations.forEach((p) => map.set(p.id, { ...map.get(p.id), ...p }));
+    return [...map.values()];
+  } catch {
+    return [];
+  }
+};
+
 export default function Chat() {
   const { user } = useAuth();
   const { socket } = useSocket();
@@ -13,20 +26,10 @@ export default function Chat() {
   const [error, setError] = useState('');
   const bottomRef = useRef(null);
 
-  const loadPeople = async () => {
-    try {
-      const [c, v] = await Promise.all([api.get('/messages/contacts'), api.get('/messages/conversations')]);
-      const map = new Map();
-      c.data.contacts.forEach((p) => map.set(p.id, { ...p, unread: 0, last_message: '' }));
-      v.data.conversations.forEach((p) => map.set(p.id, { ...map.get(p.id), ...p }));
-      setPeople([...map.values()]);
-    } catch {
-      setPeople([]);
-    }
-  };
+  const loadPeople = () => fetchPeople().then(setPeople);
 
   useEffect(() => {
-    loadPeople();
+    fetchPeople().then(setPeople);
   }, []);
 
   const open = async (person) => {
@@ -49,7 +52,7 @@ export default function Chat() {
         setMessages((list) => [...list, m]);
         api.get(`/messages/${selected.id}`).catch(() => {}); // marks as read
       } else {
-        loadPeople();
+        fetchPeople().then(setPeople);
       }
     };
     socket.on('new_message', onMessage);
@@ -89,10 +92,7 @@ export default function Chat() {
             <div
               key={p.id}
               onClick={() => open(p)}
-              style={{
-                padding: 10, borderRadius: 6, cursor: 'pointer', marginBottom: 6,
-                background: selected?.id === p.id ? '#e0e7ff' : '#f1f5f9'
-              }}
+              className={`chat-person${selected?.id === p.id ? ' active' : ''}`}
             >
               <b>{p.name}</b> {p.unread > 0 && <span className="badge">{p.unread}</span>}
               <div className="muted">{p.role}{p.last_message && ` · ${p.last_message.slice(0, 24)}`}</div>
@@ -110,10 +110,7 @@ export default function Chat() {
                   const mine = m.sender_id === user.id;
                   return (
                     <div key={m.id} style={{ textAlign: mine ? 'right' : 'left', marginBottom: 8 }}>
-                      <span style={{
-                        display: 'inline-block', padding: '8px 12px', borderRadius: 12, maxWidth: '70%',
-                        background: mine ? '#2563eb' : '#e2e8f0', color: mine ? 'white' : '#1e293b', textAlign: 'left'
-                      }}>
+                      <span className={`bubble ${mine ? 'mine' : 'theirs'}`}>
                         {m.content}
                       </span>
                     </div>

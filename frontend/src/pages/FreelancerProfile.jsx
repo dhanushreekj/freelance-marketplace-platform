@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import api from '../api/axios';
+import Skeleton from '../components/Skeleton';
 
 const FILES = 'http://localhost:5000';
 const isImage = (p) => /\.(png|jpe?g)$/i.test(p);
@@ -34,7 +35,7 @@ export default function FreelancerProfile() {
     load();
   }, [id]);
 
-  if (loading) return <div className="container"><p className="muted">Loading...</p></div>;
+  if (loading) return <Skeleton page />;
   if (!info) return <div className="container"><p className="error">Freelancer not found.</p></div>;
 
   return (

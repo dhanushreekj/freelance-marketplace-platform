@@ -6,10 +6,13 @@ import MilestonePanel from '../components/MilestonePanel';
 import ReviewPanel from '../components/ReviewPanel';
 import ReportButton from '../components/ReportButton';
 import PaymentPanel from '../components/PaymentPanel';
+import Skeleton from '../components/Skeleton';
+import { useToast } from '../context/ToastContext';
 
 export default function ProjectDetail() {
   const { id } = useParams();
   const { user } = useAuth();
+  const toast = useToast();
   const [project, setProject] = useState(null);
   const [skills, setSkills] = useState([]);
   const [bids, setBids] = useState([]);
@@ -18,7 +21,8 @@ export default function ProjectDetail() {
   const [bidSort, setBidSort] = useState('smart');
   const [bidForm, setBidForm] = useState({ amount: '', delivery_days: '', proposal: '' });
   const [tick, setTick] = useState(0);
-  const [msg, setMsg] = useState('');
+  const [bidding, setBidding] = useState(false);
+  const [acceptingId, setAcceptingId] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
 
@@ -69,27 +73,31 @@ export default function ProjectDetail() {
 
   const submitBid = async (e) => {
     e.preventDefault();
-    setMsg('');
     setError('');
+    setBidding(true);
     try {
       await api.post(`/projects/${id}/bids`, bidForm);
-      setMsg('Bid submitted. The client has been notified.');
+      toast.success('Bid submitted. The client has been notified.');
       setBidForm({ amount: '', delivery_days: '', proposal: '' });
     } catch (err) {
       setError(err.response?.data?.message || 'Could not submit bid');
+    } finally {
+      setBidding(false);
     }
   };
 
   const acceptBid = async (bidId) => {
     if (!window.confirm('Accept this bid? All other bids will be rejected.')) return;
-    setMsg('');
     setError('');
+    setAcceptingId(bidId);
     try {
       await api.post(`/bids/${bidId}/accept`);
-      setMsg('Bid accepted. The project is now assigned.');
+      toast.success('Bid accepted. The project is now assigned.');
       setTick((t) => t + 1);
     } catch (err) {
       setError(err.response?.data?.message || 'Could not accept bid');
+    } finally {
+      setAcceptingId(null);
     }
   };
 
@@ -102,7 +110,7 @@ export default function ProjectDetail() {
   });
   const bestId = bids.length > 1 ? [...bids].sort((a, b) => b.score - a.score)[0].id : null;
 
-  if (loading) return <div className="container"><p className="muted">Loading...</p></div>;
+  if (loading) return <Skeleton page />;
   if (!project) return <div className="container"><p className="error">Project not found.</p></div>;
 
   return (
@@ -121,7 +129,6 @@ export default function ProjectDetail() {
         {skills.map((s) => <span className="tag" key={s.id}>{s.name}</span>)}
       </div>
 
-      {msg && <div className="success">{msg}</div>}
       {error && <div className="error">{error}</div>}
 
       {showLifecycle && (
@@ -133,7 +140,7 @@ export default function ProjectDetail() {
           onChanged={() => setTick((t) => t + 1)}
         />
       )}
-            {showLifecycle && (
+      {showLifecycle && (
         <PaymentPanel
           projectId={project.id}
           projectStatus={project.status}
@@ -182,7 +189,9 @@ export default function ProjectDetail() {
             <input name="delivery_days" type="number" min="1" value={bidForm.delivery_days} onChange={handleBidChange} required />
             <label>Proposal</label>
             <textarea name="proposal" rows="4" value={bidForm.proposal} onChange={handleBidChange} required />
-            <button className="btn" type="submit">Submit bid</button>
+            <button className="btn" type="submit" disabled={bidding}>
+              {bidding ? <><span className="spinner" />Submitting...</> : 'Submit bid'}
+            </button>
           </form>
         </div>
       )}
@@ -246,7 +255,9 @@ export default function ProjectDetail() {
               </p>
               <p>{b.proposal}</p>
               {project.status === 'open' && b.status === 'pending' && (
-                <button className="btn small" onClick={() => acceptBid(b.id)}>Accept this bid</button>
+                <button className="btn small" disabled={acceptingId !== null} onClick={() => acceptBid(b.id)}>
+                  {acceptingId === b.id ? <><span className="spinner" />Accepting...</> : 'Accept this bid'}
+                </button>
               )}
             </div>
           ))}

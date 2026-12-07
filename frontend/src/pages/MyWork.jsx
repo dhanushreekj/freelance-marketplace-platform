@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
+import Skeleton from '../components/Skeleton';
 
 export default function MyWork() {
   const [work, setWork] = useState([]);
@@ -16,7 +17,7 @@ export default function MyWork() {
   return (
     <div className="container">
       <h1>My Work</h1>
-      {loading && <p className="muted">Loading...</p>}
+      {loading && <Skeleton />}
       {!loading && work.length === 0 && (
         <p className="muted">No assigned projects yet. Win a bid to see it here.</p>
       )}

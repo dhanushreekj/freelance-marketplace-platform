@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import SkillPicker from '../components/SkillPicker';
 import PortfolioPanel from '../components/PortfolioPanel';
 import ChangePassword from '../components/ChangePassword';
@@ -8,10 +9,11 @@ import ChangePassword from '../components/ChangePassword';
 export default function Profile() {
   const { user } = useAuth();
   const isFreelancer = user.role === 'freelancer';
+  const toast = useToast();
   const [form, setForm] = useState({});
   const [allSkills, setAllSkills] = useState([]);
   const [selected, setSelected] = useState([]);
-  const [msg, setMsg] = useState('');
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -32,14 +34,16 @@ export default function Profile() {
 
   const save = async (e) => {
     e.preventDefault();
-    setMsg('');
     setError('');
+    setSaving(true);
     try {
       await api.put('/profile', form);
       if (isFreelancer) await api.put('/profile/skills', { skillIds: selected });
-      setMsg('Profile saved');
+      toast.success('Profile saved');
     } catch (err) {
       setError(err.response?.data?.message || 'Save failed');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -48,7 +52,6 @@ export default function Profile() {
       <h1>My Profile</h1>
       <div className="card">
         <p className="muted">{user.name} · {user.email}</p>
-        {msg && <div className="success">{msg}</div>}
         {error && <div className="error">{error}</div>}
         <form onSubmit={save}>
           {isFreelancer ? (
@@ -75,7 +78,9 @@ export default function Profile() {
               <textarea name="about" rows="4" value={form.about ?? ''} onChange={handleChange} />
             </>
           )}
-          <button className="btn" type="submit">Save profile</button>
+          <button className="btn" type="submit" disabled={saving}>
+            {saving ? <><span className="spinner" />Saving...</> : 'Save profile'}
+          </button>
         </form>
       </div>
 

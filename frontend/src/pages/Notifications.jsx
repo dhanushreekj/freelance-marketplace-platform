@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
+import Skeleton from '../components/Skeleton';
 import { useSocket } from '../context/SocketContext';
 
 export default function Notifications() {
@@ -29,10 +30,10 @@ export default function Notifications() {
         <h1>Notifications</h1>
         <button className="btn" onClick={markRead}>Mark all as read</button>
       </div>
-      {loading && <p className="muted">Loading...</p>}
+      {loading && <Skeleton />}
       {!loading && items.length === 0 && <p className="muted">No notifications yet.</p>}
       {items.map((n) => (
-        <div className="card" key={n.id} style={{ borderLeft: n.is_read ? 'none' : '4px solid #2563eb' }}>
+        <div className="card" key={n.id} style={{ borderLeft: n.is_read ? undefined : '3px solid var(--rose)' }}>
           <div>{n.message}</div>
           <div className="muted">{new Date(n.created_at).toLocaleString()}</div>
         </div>

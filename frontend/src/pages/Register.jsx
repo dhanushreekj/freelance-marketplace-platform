@@ -8,23 +8,26 @@ export default function Register() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: '', email: '', password: '', role: 'freelancer' });
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setSaving(true);
     try {
       await register(form);
       navigate('/');
     } catch (err) {
       setError(err.response?.data?.message || 'Registration failed');
+      setSaving(false);
     }
   };
 
   return (
     <div className="auth-box">
-            <AuthHero subtitle="Join the marketplace in under a minute." />
+      <AuthHero subtitle="Join the marketplace in under a minute." />
       <h2>Create Account</h2>
       {error && <div className="error">{error}</div>}
       <form onSubmit={handleSubmit}>
@@ -39,7 +42,9 @@ export default function Register() {
           <option value="freelancer">Freelancer</option>
           <option value="client">Client</option>
         </select>
-        <button className="btn full" type="submit">Register</button>
+        <button className="btn full" type="submit" disabled={saving}>
+          {saving ? <><span className="spinner" />Creating account...</> : 'Register'}
+        </button>
       </form>
       <p>Already have an account? <Link to="/login">Login</Link></p>
     </div>

@@ -62,8 +62,8 @@ export default function MilestonePanel({ projectId, projectStatus, isOwner, isAs
     <div className="card">
       <h2 style={{ marginTop: 0 }}>Milestones and progress</h2>
 
-      <div style={{ background: '#e2e8f0', borderRadius: 8, height: 14, marginBottom: 6 }}>
-        <div style={{ width: `${data.progress}%`, background: '#22c55e', height: '100%', borderRadius: 8 }} />
+      <div className="progress">
+        <div style={{ width: `${data.progress}%` }} />
       </div>
       <p className="muted">{data.progress}% complete</p>
 
@@ -71,7 +71,7 @@ export default function MilestonePanel({ projectId, projectStatus, isOwner, isAs
       {data.milestones.length === 0 && <p className="muted">No milestones yet.</p>}
 
       {data.milestones.map((m) => (
-        <div className="row" key={m.id} style={{ padding: '8px 0', borderBottom: '1px solid #e2e8f0' }}>
+        <div className="row" key={m.id} style={{ padding: '8px 0', borderBottom: '1px solid var(--line)' }}>
           <div>
             <b>{m.title}</b>
             {m.due_date && <span className="muted"> · due {String(m.due_date).slice(0, 10)}</span>}

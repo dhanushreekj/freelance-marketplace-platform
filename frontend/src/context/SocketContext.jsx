@@ -2,15 +2,16 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import api from '../api/axios';
 import { useAuth } from './AuthContext';
+import { useToast } from './ToastContext';
 
 const SocketContext = createContext(null);
 
 export function SocketProvider({ children }) {
   const { user } = useAuth();
+  const toast = useToast();
   const userId = user?.id;
   const [socket, setSocket] = useState(null);
   const [unread, setUnread] = useState(0);
-  const [toast, setToast] = useState('');
 
   useEffect(() => {
     if (!userId) return;
@@ -18,7 +19,8 @@ export function SocketProvider({ children }) {
     const s = io('http://localhost:5000', {
       auth: { token: localStorage.getItem('token') }
     });
-    setSocket(s);
+    // store the socket once it connects (setState inside a callback, not the effect body)
+    s.on('connect', () => setSocket(s));
 
     api.get('/notifications')
       .then((res) => setUnread(res.data.unread))
@@ -26,8 +28,7 @@ export function SocketProvider({ children }) {
 
     s.on('notification', (n) => {
       setUnread((u) => u + 1);
-      setToast(n.message);
-      setTimeout(() => setToast(''), 4000);
+      toast.info(n.message);
     });
 
     return () => {
@@ -35,19 +36,11 @@ export function SocketProvider({ children }) {
       setSocket(null);
       setUnread(0);
     };
-  }, [userId]);
+  }, [userId, toast]);
 
   return (
     <SocketContext.Provider value={{ socket, unread, setUnread }}>
       {children}
-      {toast && (
-        <div style={{
-          position: 'fixed', bottom: 20, right: 20, background: '#1e293b', color: 'white',
-          padding: '12px 18px', borderRadius: 8, boxShadow: '0 4px 14px rgba(0,0,0,0.25)', zIndex: 50
-        }}>
-          {toast}
-        </div>
-      )}
     </SocketContext.Provider>
   );
 }

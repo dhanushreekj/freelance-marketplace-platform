@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api/axios';
 import SkillPicker from '../components/SkillPicker';
+import { useToast } from '../context/ToastContext';
 
 export default function PostProject() {
   const navigate = useNavigate();
+  const toast = useToast();
+  const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ title: '', description: '', budget: '', deadline: '' });
   const [allSkills, setAllSkills] = useState([]);
   const [selected, setSelected] = useState([]);
@@ -19,11 +22,14 @@ export default function PostProject() {
   const submit = async (e) => {
     e.preventDefault();
     setError('');
+    setSaving(true);
     try {
       await api.post('/projects', { ...form, skillIds: selected });
+      toast.success('Project posted. Freelancers can now bid on it.');
       navigate('/my-projects');
     } catch (err) {
       setError(err.response?.data?.message || 'Could not create project');
+      setSaving(false);
     }
   };
 
@@ -43,7 +49,9 @@ export default function PostProject() {
           <input name="deadline" type="date" value={form.deadline} onChange={handleChange} />
           <label>Required skills</label>
           <SkillPicker skills={allSkills} selected={selected} onChange={setSelected} />
-          <button className="btn" type="submit">Post project</button>
+          <button className="btn" type="submit" disabled={saving}>
+            {saving ? <><span className="spinner" />Posting...</> : 'Post project'}
+          </button>
         </form>
       </div>
     </div>

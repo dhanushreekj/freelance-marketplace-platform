@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../../api/axios';
+import Skeleton from '../../components/Skeleton';
 
 export default function AdminReports() {
   const [reports, setReports] = useState([]);
@@ -23,7 +24,7 @@ export default function AdminReports() {
   return (
     <div className="container">
       <h1>Reports and Disputes</h1>
-      {loading && <p className="muted">Loading...</p>}
+      {loading && <Skeleton />}
       {!loading && reports.length === 0 && <p className="muted">No reports filed.</p>}
       {reports.map((r) => (
         <div className="card" key={r.id}>

@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import api from '../api/axios';
+import Skeleton from '../components/Skeleton';
 import SkillPicker from '../components/SkillPicker';
+import { useToast } from '../context/ToastContext';
 
 export default function EditProject() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const toast = useToast();
   const [form, setForm] = useState({ title: '', description: '', budget: '', deadline: '' });
   const [allSkills, setAllSkills] = useState([]);
   const [selected, setSelected] = useState([]);
@@ -45,15 +48,15 @@ export default function EditProject() {
     setSaving(true);
     try {
       await api.put(`/projects/${id}`, { ...form, skillIds: selected });
+      toast.success('Changes saved');
       navigate('/my-projects');
     } catch (err) {
       setError(err.response?.data?.message || 'Could not save changes');
-    } finally {
       setSaving(false);
     }
   };
 
-  if (loading) return <div className="container"><p className="muted">Loading...</p></div>;
+  if (loading) return <Skeleton page />;
 
   return (
     <div className="container">
@@ -72,7 +75,9 @@ export default function EditProject() {
           <input name="deadline" type="date" value={form.deadline} onChange={handleChange} disabled={locked} />
           <label>Required skills</label>
           <SkillPicker skills={allSkills} selected={selected} onChange={setSelected} />
-          <button className="btn" type="submit" disabled={saving || locked}>{saving ? 'Saving...' : 'Save changes'}</button>{' '}
+          <button className="btn" type="submit" disabled={saving || locked}>
+            {saving ? <><span className="spinner" />Saving...</> : 'Save changes'}
+          </button>{' '}
           <button className="btn gray" type="button" onClick={() => navigate('/my-projects')}>Cancel</button>
         </form>
       </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
+import Skeleton from '../components/Skeleton';
 
 export default function MyProjects() {
   const [projects, setProjects] = useState([]);
@@ -19,7 +20,7 @@ export default function MyProjects() {
         <h1>My Projects</h1>
         <Link className="btn" to="/post-project">+ New project</Link>
       </div>
-      {loading && <p className="muted">Loading...</p>}
+      {loading && <Skeleton />}
       {!loading && projects.length === 0 && <p className="muted">No projects yet.</p>}
       {projects.map((p) => (
         <div className="card" key={p.id}>

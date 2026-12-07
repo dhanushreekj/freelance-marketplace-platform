@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useSocket } from '../context/SocketContext';
 
@@ -20,23 +20,23 @@ export default function Navbar() {
 
   return (
     <div className="navbar">
-      <Link to="/"><strong>Freelance Marketplace</strong></Link>
+      <Link to="/"><span className="brand-dot" /><strong>Freelance Marketplace</strong></Link>
       <div className="links">
         {user ? (
           <>
             {LINKS[user.role].map(([to, label]) => (
-              <Link key={to} to={to}>
+              <NavLink key={to} to={to} end={to === '/'}>
                 {label}
                 {to === '/notifications' && unread > 0 && <span className="badge">{unread}</span>}
-              </Link>
+              </NavLink>
             ))}
-            <span style={{ marginLeft: 16 }}>{user.name} ({user.role})</span>
+            <span className="user-chip"><b>{user.name}</b> · {user.role}</span>
             <button onClick={handleLogout}>Logout</button>
           </>
         ) : (
           <>
-            <Link to="/login">Login</Link>
-            <Link to="/register">Register</Link>
+            <NavLink to="/login">Login</NavLink>
+            <NavLink to="/register">Register</NavLink>
           </>
         )}
       </div>

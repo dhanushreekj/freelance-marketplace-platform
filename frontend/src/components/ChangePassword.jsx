@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import api from '../api/axios';
+import { useToast } from '../context/ToastContext';
 
 export default function ChangePassword() {
+  const toast = useToast();
   const [form, setForm] = useState({ currentPassword: '', newPassword: '', confirm: '' });
-  const [msg, setMsg] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -11,7 +12,6 @@ export default function ChangePassword() {
 
   const submit = async (e) => {
     e.preventDefault();
-    setMsg('');
     setError('');
     if (form.newPassword !== form.confirm) {
       return setError('New password and confirmation do not match');
@@ -22,7 +22,7 @@ export default function ChangePassword() {
         currentPassword: form.currentPassword,
         newPassword: form.newPassword
       });
-      setMsg('Password changed successfully');
+      toast.success('Password changed');
       setForm({ currentPassword: '', newPassword: '', confirm: '' });
     } catch (err) {
       setError(err.response?.data?.message || 'Could not change password');
@@ -34,7 +34,6 @@ export default function ChangePassword() {
   return (
     <div className="card">
       <h2 style={{ marginTop: 0 }}>Change password</h2>
-      {msg && <div className="success">{msg}</div>}
       {error && <div className="error">{error}</div>}
       <form onSubmit={submit}>
         <label>Current password</label>
@@ -43,7 +42,9 @@ export default function ChangePassword() {
         <input name="newPassword" type="password" value={form.newPassword} onChange={handleChange} required />
         <label>Confirm new password</label>
         <input name="confirm" type="password" value={form.confirm} onChange={handleChange} required />
-        <button className="btn" type="submit" disabled={saving}>{saving ? 'Saving...' : 'Change password'}</button>
+        <button className="btn" type="submit" disabled={saving}>
+          {saving ? <><span className="spinner" />Saving...</> : 'Change password'}
+        </button>
       </form>
     </div>
   );

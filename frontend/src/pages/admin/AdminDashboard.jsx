@@ -4,8 +4,9 @@ import {
   PieChart, Pie, Cell, Legend, LineChart, Line
 } from 'recharts';
 import api from '../../api/axios';
+import Skeleton from '../../components/Skeleton';
 
-const COLORS = ['#2563eb', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6'];
+const COLORS = ['#7a5646', '#c49a86', '#dcc5b4', '#a98b6d', '#8e9a7e'];
 
 export default function AdminDashboard() {
   const [data, setData] = useState(null);
@@ -18,7 +19,7 @@ export default function AdminDashboard() {
   }, []);
 
   if (error) return <div className="container"><p className="error">{error}</p></div>;
-  if (!data) return <div className="container"><p className="muted">Loading...</p></div>;
+  if (!data) return <Skeleton page rows={4} />;
 
   const num = (rows, key) => rows.map((r) => ({ ...r, [key]: Number(r[key]) }));
   const usersByRole = num(data.usersByRole, 'count');
@@ -42,11 +43,11 @@ export default function AdminDashboard() {
           <h3>Projects by status</h3>
           <ResponsiveContainer width="100%" height={250}>
             <BarChart data={projectsByStatus}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="status" />
-              <YAxis allowDecimals={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#ebe0d7" />
+              <XAxis dataKey="status" stroke="#8e7b70" />
+              <YAxis allowDecimals={false} stroke="#8e7b70" />
               <Tooltip />
-              <Bar dataKey="count" fill="#2563eb" />
+              <Bar dataKey="count" fill="#c49a86" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -69,11 +70,11 @@ export default function AdminDashboard() {
         <h3>Projects per month</h3>
         <ResponsiveContainer width="100%" height={250}>
           <LineChart data={projectsPerMonth}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="month" />
-            <YAxis allowDecimals={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#ebe0d7" />
+            <XAxis dataKey="month" stroke="#8e7b70" />
+            <YAxis allowDecimals={false} stroke="#8e7b70" />
             <Tooltip />
-            <Line type="monotone" dataKey="count" stroke="#22c55e" strokeWidth={2} />
+            <Line type="monotone" dataKey="count" stroke="#7a5646" strokeWidth={2} />
           </LineChart>
         </ResponsiveContainer>
       </div>

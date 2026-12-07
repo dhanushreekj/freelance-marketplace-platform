@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import Skeleton from '../components/Skeleton';
 
 const fmt = (n) => `$${Number(n).toFixed(2)}`;
 const LABEL = {
@@ -11,9 +13,10 @@ const LABEL = {
 
 export default function Wallet() {
   const { user } = useAuth();
+  const toast = useToast();
   const [data, setData] = useState(null);
   const [amount, setAmount] = useState('');
-  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   const load = () =>
@@ -26,19 +29,23 @@ export default function Wallet() {
   }, []);
 
   const topUp = async (value) => {
-    setMsg('');
     setError('');
+    setBusy(true);
     try {
       await api.post('/wallet/topup', { amount: Number(value) });
-      setMsg(`Added ${fmt(value)} of simulated money`);
+      toast.success(`Added ${fmt(value)} to your wallet`);
       setAmount('');
       load();
     } catch (err) {
       setError(err.response?.data?.message || 'Top-up failed');
+    } finally {
+      setBusy(false);
     }
   };
 
-  if (!data) return <div className="container"><p className="muted">{error || 'Loading...'}</p></div>;
+  if (!data) return error
+    ? <div className="container"><p className="error">{error}</p></div>
+    : <Skeleton page rows={2} />;
 
   return (
     <div className="container">
@@ -55,7 +62,6 @@ export default function Wallet() {
         )}
       </div>
 
-      {msg && <div className="success">{msg}</div>}
       {error && <div className="error">{error}</div>}
 
       {user.role === 'client' && (
@@ -63,7 +69,7 @@ export default function Wallet() {
           <h3>Add simulated money</h3>
           <div style={{ marginBottom: 12 }}>
             {[500, 1000, 5000].map((v) => (
-              <button key={v} className="btn small gray" style={{ marginRight: 8 }} onClick={() => topUp(v)}>
+              <button key={v} className="btn small gray" style={{ marginRight: 8 }} disabled={busy} onClick={() => topUp(v)}>
                 +${v}
               </button>
             ))}
@@ -74,7 +80,9 @@ export default function Wallet() {
               <input type="number" min="1" max="100000" value={amount} onChange={(e) => setAmount(e.target.value)} />
             </div>
             <div style={{ marginBottom: 14 }}>
-              <button className="btn" disabled={!amount} onClick={() => topUp(amount)}>Add money</button>
+              <button className="btn" disabled={!amount || busy} onClick={() => topUp(amount)}>
+                {busy ? <><span className="spinner" />Adding...</> : 'Add money'}
+              </button>
             </div>
           </div>
         </div>
@@ -90,7 +98,7 @@ export default function Wallet() {
               {t.project_title && <span className="muted"> · {t.project_title}</span>}
               <div className="muted">{new Date(t.created_at).toLocaleString()}</div>
             </div>
-            <b style={{ color: Number(t.amount) >= 0 ? '#16a34a' : '#dc2626' }}>
+            <b style={{ color: Number(t.amount) >= 0 ? 'var(--sage)' : 'var(--clay)' }}>
               {Number(t.amount) >= 0 ? '+' : '-'}{fmt(Math.abs(t.amount))}
             </b>
           </div>

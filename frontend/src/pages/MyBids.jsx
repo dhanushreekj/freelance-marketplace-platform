@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios';
+import Skeleton from '../components/Skeleton';
 
 export default function MyBids() {
   const [bids, setBids] = useState([]);
@@ -16,7 +17,7 @@ export default function MyBids() {
   return (
     <div className="container">
       <h1>My Bids</h1>
-      {loading && <p className="muted">Loading...</p>}
+      {loading && <Skeleton />}
       {!loading && bids.length === 0 && <p className="muted">You haven't placed any bids yet.</p>}
       {bids.map((b) => (
         <div className="card" key={b.id}>
